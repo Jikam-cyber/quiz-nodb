@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.nom} + ' — QuizHaïti'">Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: #0c0c14; color: #e2e8f0; min-height: 100vh; padding: 32px 16px; }
+        .container { max-width: 720px; margin: 0 auto; }
+
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 20px 28px; margin-bottom: 24px; }
+        .quiz-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: #fff; }
+        .quiz-sub { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin-top: 3px; }
+        .timer { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: #fbbf24; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.2); border-radius: 12px; padding: 10px 20px; min-width: 100px; text-align: center; transition: all 0.3s; }
+        .timer.warn   { color: #fb923c; background: rgba(251,146,60,0.15); border-color: rgba(251,146,60,0.3); animation: pulse 1s infinite; }
+        .timer.danger { color: #f87171; background: rgba(248,113,113,0.15); border-color: rgba(248,113,113,0.3); animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+        .progress-row { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+        .progress-bar-wrap { flex: 1; background: rgba(255,255,255,0.08); border-radius: 6px; height: 8px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #009460, #fbbf24); border-radius: 6px; transition: width 0.3s; }
+        .progress-text { font-size: 0.82rem; color: rgba(255,255,255,0.4); white-space: nowrap; }
+
+        .q-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+        .q-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0a0f; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.82rem; margin-right: 12px; flex-shrink: 0; }
+        .q-text { font-size: 0.97rem; color: rgba(255,255,255,0.9); line-height: 1.5; display: flex; align-items: flex-start; margin-bottom: 18px; }
+
+        /* === LE TRICK CSS : input caché, label cliquable === */
+        input[type=radio] { display: none; }
+        .option {
+            display: flex; align-items: center; gap: 14px; cursor: pointer;
+            padding: 13px 16px; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+            margin-bottom: 10px; transition: all 0.2s; color: rgba(255,255,255,0.7);
+        }
+        .option:hover { border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.05); color: #fff; }
+        input[type=radio]:checked + .option { border-color: #fbbf24; background: rgba(251,191,36,0.1); color: #fbbf24; }
+        .opt-letter {
+            width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem;
+            background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); flex-shrink: 0; transition: all 0.2s;
+        }
+        input[type=radio]:checked + .option .opt-letter { background: #fbbf24; color: #0a0a0f; }
+
+        .submit-wrap { text-align: center; padding: 16px 0 32px; }
+        .submit-btn { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0a0f; border: none; border-radius: 12px; padding: 16px 48px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.03em; }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(251,191,36,0.3); }
+        .back-link { display: block; margin-top: 14px; color: rgba(255,255,255,0.3); font-size: 0.82rem; text-decoration: none; }
+        .back-link:hover { color: rgba(255,255,255,0.6); }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- EN-TÊTE -->
+    <div class="quiz-header">
+        <div>
+            <div class="quiz-title">
+                <span th:text="${category.icone}"></span>
+                <span th:text="${category.nom}"></span>
+            </div>
+            <div class="quiz-sub" th:text="${totalQuestions} + ' questions · 5 minutes'"></div>
+        </div>
+        <div class="timer" id="timer">
+            <span id="min" th:text="${timerMinutes}">5</span>:<span id="sec">00</span>
+        </div>
+    </div>
+
+    <!-- BARRE DE PROGRESSION -->
+    <div class="progress-row">
+        <div class="progress-bar-wrap">
+            <div class="progress-fill" id="prog" style="width:0%"></div>
+        </div>
+        <div class="progress-text" id="prog-text">0 / <span th:text="${totalQuestions}">10</span></div>
+    </div>
+
+    <!-- FORMULAIRE QUIZ -->
+    <form th:action="@{/quiz/submit/{id}(id=${category.id})}" method="post" id="quizForm">
+        <input type="hidden" name="dureeSecondes" id="dureeSecondes">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- ✅ CORRECTION : chaque proposition écrite explicitement, PAS de th:switch -->
+        <div class="q-card" th:each="q, stat : ${questions}">
+            <div class="q-text">
+                <span class="q-num" th:text="${stat.count}">1</span>
+                <span th:text="${q.intitule}">Question ?</span>
+            </div>
+
+            <!-- Proposition A -->
+            <input type="radio"
+                   th:id="'q_' + ${q.id} + '_A'"
+                   th:name="'q_' + ${q.id}"
+                   value="A">
+            <label th:for="'q_' + ${q.id} + '_A'" class="option">
+                <span class="opt-letter">A</span>
+                <span th:text="${q.propositionA}">Proposition A</span>
+            </label>
+
+            <!-- Proposition B -->
+            <input type="radio"
+                   th:id="'q_' + ${q.id} + '_B'"
+                   th:name="'q_' + ${q.id}"
+                   value="B">
+            <label th:for="'q_' + ${q.id} + '_B'" class="option">
+                <span class="opt-letter">B</span>
+                <span th:text="${q.propositionB}">Proposition B</span>
+            </label>
+
+            <!-- Proposition C -->
+            <input type="radio"
+                   th:id="'q_' + ${q.id} + '_C'"
+                   th:name="'q_' + ${q.id}"
+                   value="C">
+            <label th:for="'q_' + ${q.id} + '_C'" class="option">
+                <span class="opt-letter">C</span>
+                <span th:text="${q.propositionC}">Proposition C</span>
+            </label>
+
+            <!-- Proposition D -->
+            <input type="radio"
+                   th:id="'q_' + ${q.id} + '_D'"
+                   th:name="'q_' + ${q.id}"
+                   value="D">
+            <label th:for="'q_' + ${q.id} + '_D'" class="option">
+                <span class="opt-letter">D</span>
+                <span th:text="${q.propositionD}">Proposition D</span>
+            </label>
+        </div>
+
+        <div class="submit-wrap">
+            <button type="submit" class="submit-btn" onclick="return confirm_submit()">
+                ✓ Soumettre le quiz
+            </button>
+            <a href="/dashboard" class="back-link">← Annuler et retourner</a>
+        </div>
+    </form>
+</div>
+
+<script>
+const TOTAL = [[${totalQuestions}]];
+let secs = [[${timerMinutes}]] * 60;
+const start = Date.now();
+
+const tick = setInterval(() => {
+    secs--;
+    const m = Math.floor(secs / 60), s = secs % 60;
+    document.getElementById('min').textContent = m;
+    document.getElementById('sec').textContent = String(s).padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.className = 'timer' + (secs <= 60 ? ' danger' : secs <= 120 ? ' warn' : '');
+    if (secs <= 0) { clearInterval(tick); submit(); }
+}, 1000);
+
+function updateProg() {
+    const n = document.querySelectorAll('input[type=radio]:checked').length;
+    document.getElementById('prog').style.width = (n / TOTAL * 100) + '%';
+    document.getElementById('prog-text').textContent = n + ' / ' + TOTAL;
+}
+
+function confirm_submit() {
+    const n = document.querySelectorAll('input[type=radio]:checked').length;
+    if (n < TOTAL && !confirm(`Vous avez répondu à ${n}/${TOTAL} questions.\nSoumettre quand même ?`)) return false;
+    document.getElementById('dureeSecondes').value = Math.round((Date.now() - start) / 1000);
+    return true;
+}
+
+function submit() {
+    document.getElementById('dureeSecondes').value = Math.round((Date.now() - start) / 1000);
+    document.getElementById('quizForm').submit();
+}
+
+document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', updateProg));
+</script>
+</body>
+</html>

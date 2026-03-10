@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — QuizHaïti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: #0c0c14; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: #fff; }
+        .nav-brand span { color: #fbbf24; }
+        .nav-right { display: flex; gap: 12px; }
+        .nav-link { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.82rem; padding: 6px 14px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .layout { display: flex; flex: 1; }
+        aside { width: 210px; background: rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.05); padding: 20px 10px; flex-shrink: 0; }
+        .s-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; color: rgba(255,255,255,0.4); font-size: 0.85rem; font-weight: 500; text-decoration: none; transition: all 0.2s; margin-bottom: 2px; }
+        .s-link:hover, .s-link.active { background: rgba(251,191,36,0.1); color: #fbbf24; }
+        main { flex: 1; padding: 28px; }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 20px; }
+        .stat-box .val { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: #fbbf24; }
+        .stat-box .label { font-size: 0.78rem; color: rgba(255,255,255,0.35); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+        .stat-box .action { display: inline-block; margin-top: 12px; font-size: 0.8rem; color: rgba(255,255,255,0.4); text-decoration: none; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 5px 12px; transition: all 0.2s; }
+        .stat-box .action:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .quick { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 24px; }
+        .quick h3 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 14px; letter-spacing: 0.05em; }
+        .q-btn { display: block; width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border-radius: 9px; padding: 11px 16px; text-decoration: none; font-size: 0.88rem; margin-bottom: 8px; transition: all 0.2s; }
+        .q-btn:hover { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.2); color: #fbbf24; }
+        .q-btn.gold { background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.15)); border-color: rgba(251,191,36,0.3); color: #fbbf24; }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-brand">⚙️ Admin — Quiz<span>Haïti</span></div>
+    <div class="nav-right">
+        <a href="/dashboard" class="nav-link">⌂ Site</a>
+        <a th:href="@{/logout}" class="nav-link">Déconnexion</a>
+    </div>
+</nav>
+<div class="layout">
+    <aside>
+        <a href="/admin" class="s-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/admin/categories" class="s-link"><i class="fas fa-folder"></i> Catégories</a>
+        <a href="/admin/questions" class="s-link"><i class="fas fa-question-circle"></i> Questions</a>
+        <a href="/admin/users" class="s-link"><i class="fas fa-users"></i> Utilisateurs</a>
+    </aside>
+    <main>
+        <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; color:#fff; margin-bottom:24px;">Dashboard Administration</div>
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div class="val" th:text="${totalCategories}">0</div>
+                <div class="label">Catégories</div>
+                <a href="/admin/categories" class="action">Gérer →</a>
+            </div>
+            <div class="stat-box">
+                <div class="val" th:text="${totalQuestions}">0</div>
+                <div class="label">Questions</div>
+                <a href="/admin/questions" class="action">Gérer →</a>
+            </div>
+            <div class="stat-box">
+                <div class="val" th:text="${totalUsers}">0</div>
+                <div class="label">Utilisateurs</div>
+                <a href="/admin/users" class="action">Gérer →</a>
+            </div>
+            <div class="stat-box">
+                <div class="val" th:text="${totalResults}">0</div>
+                <div class="label">Quiz Passés</div>
+            </div>
+        </div>
+        <div class="quick" style="max-width:400px;">
+            <h3>▸ ACTIONS RAPIDES</h3>
+            <a href="/admin/questions/new" class="q-btn gold">＋ Nouvelle question</a>
+            <a href="/admin/categories" class="q-btn">＋ Nouvelle catégorie</a>
+            <a href="/quiz/classement" class="q-btn">⭐ Voir le classement</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+com\quiz\service\UserService.class
+com\quiz\model\Category.class
+com\quiz\model\Result.class
+com\quiz\controller\QuizController.class
+com\quiz\controller\DashboardController.class
+com\quiz\QuizApplication.class
+com\quiz\model\User.class
+com\quiz\controller\AdminController.class
+com\quiz\data\DataStore.class
+com\quiz\SecurityConfig.class
+com\quiz\service\QuestionService.class
+com\quiz\controller\AuthController.class
+com\quiz\service\CategoryService.class
+com\quiz\model\Question.class
+com\quiz\service\ResultService.class

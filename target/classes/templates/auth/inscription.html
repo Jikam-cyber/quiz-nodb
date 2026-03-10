@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription — QuizHaïti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif; min-height: 100vh; background: #0a0a0f;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        body::before {
+            content: ''; position: fixed; width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0,63,135,0.2) 0%, transparent 70%);
+            top: -100px; right: -100px; pointer-events: none;
+        }
+        .card {
+            position: relative; z-index: 10;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(24px); border-radius: 24px; padding: 48px 40px; width: 460px;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+        }
+        .flag { display: flex; border-radius: 4px; overflow: hidden; height: 5px; margin-bottom: 32px; }
+        .flag-g { flex:1; background:#009460; } .flag-b { flex:1; background:#003f87; } .flag-r { flex:1; background:#ce1126; }
+        .logo { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+        .logo span { color: #fbbf24; }
+        .subtitle { color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-bottom: 32px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .field { margin-bottom: 18px; }
+        label { display: block; font-size: 0.78rem; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+        input {
+            width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; border-radius: 10px; padding: 11px 14px; font-family: 'DM Sans', sans-serif;
+            font-size: 0.92rem; outline: none; transition: all 0.2s;
+        }
+        input:focus { border-color: rgba(251,191,36,0.5); background: rgba(255,255,255,0.09); box-shadow: 0 0 0 3px rgba(251,191,36,0.1); }
+        input::placeholder { color: rgba(255,255,255,0.2); }
+        .alert-err { background: rgba(206,17,38,0.15); border: 1px solid rgba(206,17,38,0.3); color: #f87171; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.875rem; }
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; cursor: pointer; font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0a0f; transition: all 0.2s; margin-top: 8px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(251,191,36,0.35); }
+        .link { text-align: center; margin-top: 20px; color: rgba(255,255,255,0.4); font-size: 0.875rem; }
+        .link a { color: #fbbf24; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="flag"><div class="flag-g"></div><div class="flag-b"></div><div class="flag-r"></div></div>
+    <div class="logo">Quiz<span>Haïti</span> 🇭🇹</div>
+    <div class="subtitle">Créer un compte gratuitement</div>
+
+    <div th:if="${error}" class="alert-err">⚠ <span th:text="${error}"></span></div>
+
+    <form th:action="@{/inscription}" th:object="${user}" method="post">
+        <div class="row">
+            <div class="field">
+                <label>Prénom *</label>
+                <input type="text" th:field="*{prenom}" placeholder="Jean" required>
+            </div>
+            <div class="field">
+                <label>Nom *</label>
+                <input type="text" th:field="*{nom}" placeholder="Pierre" required>
+            </div>
+        </div>
+        <div class="field">
+            <label>Email *</label>
+            <input type="email" th:field="*{email}" placeholder="jean@email.com" required>
+        </div>
+        <div class="field">
+            <label>Mot de passe * (min. 6 caractères)</label>
+            <input type="password" th:field="*{password}" placeholder="••••••••" required minlength="6">
+        </div>
+        <button class="btn" type="submit">→ Créer mon compte</button>
+    </form>
+    <div class="link">Déjà inscrit ? <a href="/login">Se connecter</a></div>
+</div>
+</body>
+</html>

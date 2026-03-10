@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultat — QuizHaïti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: #0c0c14; color: #e2e8f0; min-height: 100vh; padding: 32px 16px; }
+        .container { max-width: 700px; margin: 0 auto; }
+
+        .result-hero { background: linear-gradient(135deg, rgba(0,63,135,0.5), rgba(0,148,96,0.4)); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 40px; text-align: center; margin-bottom: 28px; }
+        .score-ring { width: 130px; height: 130px; border-radius: 50%; border: 4px solid rgba(251,191,36,0.5); background: rgba(251,191,36,0.1); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px; }
+        .score-big { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; color: #fbbf24; line-height: 1; }
+        .score-denom { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+        .result-cat { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+        .result-pct { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-bottom: 16px; }
+        .mention { display: inline-block; padding: 6px 20px; border-radius: 20px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; }
+        .mention-success { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .mention-primary { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+        .mention-info    { background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+        .mention-warning { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+        .mention-danger  { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+        .stats-row { display: flex; gap: 24px; justify-content: center; margin-top: 24px; }
+        .stat-item { text-align: center; }
+        .stat-val { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+        .actions { display: flex; gap: 12px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+        .btn-gold { font-family: 'Syne', sans-serif; font-weight: 700; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0a0f; border: none; border-radius: 10px; padding: 12px 24px; cursor: pointer; text-decoration: none; font-size: 0.9rem; transition: all 0.2s; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(251,191,36,0.3); }
+        .btn-outline { font-family: 'Syne', sans-serif; font-weight: 600; background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 12px 24px; text-decoration: none; font-size: 0.9rem; transition: all 0.2s; }
+        .btn-outline:hover { background: rgba(255,255,255,0.06); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+        .detail-title { font-family: 'Syne', sans-serif; font-weight: 700; color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 14px; letter-spacing: 0.05em; }
+        .answer-item { border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; border-left: 4px solid; }
+        .answer-ok   { background: rgba(16,185,129,0.08); border-color: #059669; }
+        .answer-fail { background: rgba(239,68,68,0.08); border-color: #dc2626; }
+        .answer-q { font-size: 0.9rem; color: rgba(255,255,255,0.85); margin-bottom: 8px; line-height: 1.5; }
+        .answer-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+        .answer-label { font-size: 0.75rem; color: rgba(255,255,255,0.35); }
+        .chip { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+        .chip-ok   { background: rgba(16,185,129,0.2); color: #34d399; }
+        .chip-fail { background: rgba(239,68,68,0.2);  color: #fca5a5; }
+        .chip-correct { background: rgba(16,185,129,0.2); color: #34d399; }
+        .answer-badge { font-size: 0.8rem; font-weight: 700; margin-left: auto; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="result-hero">
+        <div class="score-ring">
+            <div class="score-big" th:text="${result.score}">8</div>
+            <div class="score-denom">/ <span th:text="${result.totalQuestions}">10</span></div>
+        </div>
+        <div class="result-cat">
+            <span th:text="${category.icone}"></span>
+            <span th:text="${category.nom}"></span>
+        </div>
+        <div class="result-pct"><span th:text="${#numbers.formatDecimal(result.pourcentage,1,1)}">80</span>% de bonnes réponses</div>
+        <span class="mention" th:classappend="'mention-' + ${result.couleurMention}" th:text="${result.mention}">Bien</span>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-val" th:text="${result.score}">8</div>
+                <div class="stat-label">Correctes</div>
+            </div>
+            <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1); padding: 0 24px;">
+                <div class="stat-val" th:text="${result.totalQuestions - result.score}">2</div>
+                <div class="stat-label">Incorrectes</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">
+                    <span th:text="${result.dureeSecondes / 60}">2</span>m
+                    <span th:text="${result.dureeSecondes % 60}">30</span>s
+                </div>
+                <div class="stat-label">Durée</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a th:href="@{/quiz/start/{id}(id=${category.id})}" class="btn-gold">↺ Recommencer</a>
+        <a href="/dashboard" class="btn-outline">⌂ Accueil</a>
+        <a href="/quiz/classement" class="btn-outline">⭐ Classement</a>
+    </div>
+
+    <div class="detail-title">▸ DÉTAIL DES RÉPONSES</div>
+    <div th:each="q, stat : ${questions}"
+         th:with="userAns=${reponsesUtilisateur.get(q.id)}, ok=${correctes.get(q.id)}">
+        <div class="answer-item" th:classappend="${ok} ? 'answer-ok' : 'answer-fail'">
+            <div class="answer-q">
+                <strong th:text="'Q' + ${stat.count} + '. '"></strong>
+                <span th:text="${q.intitule}">Question ?</span>
+            </div>
+            <div class="answer-row">
+                <span class="answer-label">Votre réponse :</span>
+                <span class="chip" th:classappend="${ok} ? 'chip-ok' : 'chip-fail'"
+                      th:text="${userAns != null ? userAns + ' — ' + q.getPropositionByLetter(userAns) : 'Sans réponse'}"></span>
+                <span class="answer-badge" th:if="${ok}">✓</span>
+                <span class="answer-badge" style="color:#fca5a5;" th:unless="${ok}">✗</span>
+            </div>
+            <div class="answer-row" th:unless="${ok}">
+                <span class="answer-label">Bonne réponse :</span>
+                <span class="chip chip-correct"
+                      th:text="${q.bonneReponse} + ' — ' + ${q.getPropositionByLetter(q.bonneReponse)}"></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

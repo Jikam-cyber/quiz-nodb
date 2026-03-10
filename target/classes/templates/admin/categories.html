@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catégories — Admin QuizHaïti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: #0c0c14; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: #fff; }
+        .nav-brand span { color: #fbbf24; }
+        .nav-link { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.82rem; padding: 6px 14px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .layout { display: flex; flex: 1; }
+        aside { width: 210px; background: rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.05); padding: 20px 10px; flex-shrink: 0; }
+        .s-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; color: rgba(255,255,255,0.4); font-size: 0.85rem; font-weight: 500; text-decoration: none; transition: all 0.2s; margin-bottom: 2px; }
+        .s-link:hover, .s-link.active { background: rgba(251,191,36,0.1); color: #fbbf24; }
+        main { flex: 1; padding: 28px; }
+        .page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: #fff; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; }
+        .panel { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 24px; }
+        .panel-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-bottom: 18px; letter-spacing: 0.04em; }
+        label { display: block; font-size: 0.77rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+        input, textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 9px; padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; transition: all 0.2s; resize: vertical; }
+        input:focus, textarea:focus { border-color: rgba(251,191,36,0.4); background: rgba(255,255,255,0.09); }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
+        .field { margin-bottom: 16px; }
+        .btn-gold { width: 100%; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0a0f; border: none; border-radius: 9px; padding: 11px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(251,191,36,0.3); }
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 11px 16px; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        td { padding: 13px 16px; font-size: 0.875rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: rgba(255,255,255,0.75); }
+        tr:last-child td { border-bottom: none; }
+        .icon-big { font-size: 1.4rem; }
+        .btn-edit { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.8rem; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; transition: all 0.2s; }
+        .btn-edit:hover { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+        .btn-del { color: rgba(255,255,255,0.3); text-decoration: none; font-size: 0.8rem; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; transition: all 0.2s; margin-left: 6px; }
+        .btn-del:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+        .alert { border-radius: 10px; padding: 11px 16px; margin-bottom: 20px; font-size: 0.875rem; }
+        .alert-ok { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #34d399; }
+        .alert-err { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-brand">⚙️ Admin — Quiz<span>Haïti</span></div>
+    <div style="display:flex; gap:10px;">
+        <a href="/dashboard" class="nav-link">⌂ Site</a>
+        <a href="/logout" class="nav-link">Déconnexion</a>
+    </div>
+</nav>
+<div class="layout">
+    <aside>
+        <a href="/admin" class="s-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/admin/categories" class="s-link active"><i class="fas fa-folder"></i> Catégories</a>
+        <a href="/admin/questions" class="s-link"><i class="fas fa-question-circle"></i> Questions</a>
+        <a href="/admin/users" class="s-link"><i class="fas fa-users"></i> Utilisateurs</a>
+    </aside>
+    <main>
+        <div class="page-title">📂 Gestion des Catégories</div>
+
+        <div th:if="${success}" class="alert alert-ok">✓ <span th:text="${success}"></span></div>
+        <div th:if="${error}"   class="alert alert-err">⚠ <span th:text="${error}"></span></div>
+
+        <div class="grid">
+            <!-- FORMULAIRE -->
+            <div class="panel">
+                <div class="panel-title">▸ NOUVELLE CATÉGORIE</div>
+                <form th:action="@{/admin/categories/save}" th:object="${newCategory}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <div class="field"><label>Nom *</label><input type="text" th:field="*{nom}" placeholder="Ex: Histoire d'Haïti" required></div>
+                    <div class="field"><label>Description</label><textarea th:field="*{description}" rows="3" placeholder="Décrivez la catégorie..."></textarea></div>
+                    <div class="field"><label>Icône (emoji)</label><input type="text" th:field="*{icone}" placeholder="🇭🇹 🔢 🌍"></div>
+                    <button class="btn-gold" type="submit">＋ Enregistrer</button>
+                </form>
+            </div>
+            <!-- LISTE -->
+            <div class="panel" style="padding:0; overflow:hidden;">
+                <table>
+                    <thead><tr><th>Icône</th><th>Nom</th><th>Description</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="cat : ${categories}">
+                            <td class="icon-big" th:text="${cat.icone}">📚</td>
+                            <td style="font-weight:600; color:#fff;" th:text="${cat.nom}">Catégorie</td>
+                            <td style="color:rgba(255,255,255,0.4); font-size:0.82rem;" th:text="${cat.description}">...</td>
+                            <td>
+                                <a th:href="@{/admin/categories/edit/{id}(id=${cat.id})}" class="btn-edit">Éditer</a>
+                                <a th:href="@{/admin/categories/delete/{id}(id=${cat.id})}" class="btn-del"
+                                   onclick="return confirm('Supprimer cette catégorie et ses questions ?')">Sup.</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="4" style="text-align:center; padding:32px; color:rgba(255,255,255,0.25);">Aucune catégorie</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

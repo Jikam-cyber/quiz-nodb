@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilisateurs — Admin QuizHaïti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: #0c0c14; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: #fff; }
+        .nav-brand span { color: #fbbf24; }
+        .nav-link { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.82rem; padding: 6px 14px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .layout { display: flex; flex: 1; }
+        aside { width: 210px; background: rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.05); padding: 20px 10px; flex-shrink: 0; }
+        .s-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; color: rgba(255,255,255,0.4); font-size: 0.85rem; font-weight: 500; text-decoration: none; transition: all 0.2s; margin-bottom: 2px; }
+        .s-link:hover, .s-link.active { background: rgba(251,191,36,0.1); color: #fbbf24; }
+        main { flex: 1; padding: 28px; }
+        .page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: #fff; margin-bottom: 20px; }
+        .table-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 11px 20px; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        td { padding: 14px 20px; font-size: 0.875rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: rgba(255,255,255,0.75); }
+        tr:last-child td { border-bottom: none; }
+        .avatar { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #fbbf24, #f59e0b); display: inline-flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; color: #0a0a0f; font-size: 0.85rem; margin-right: 10px; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .badge-admin { background: rgba(239,68,68,0.2); color: #fca5a5; }
+        .badge-user  { background: rgba(16,185,129,0.2); color: #34d399; }
+        .btn-del { color: rgba(255,255,255,0.3); text-decoration: none; font-size: 0.78rem; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; transition: all 0.2s; }
+        .btn-del:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+        .alert-ok { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #34d399; border-radius: 10px; padding: 11px 16px; margin-bottom: 16px; font-size: 0.875rem; }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-brand">⚙️ Admin — Quiz<span>Haïti</span></div>
+    <div style="display:flex; gap:10px;">
+        <a href="/dashboard" class="nav-link">⌂ Site</a>
+        <a href="/logout" class="nav-link">Déconnexion</a>
+    </div>
+</nav>
+<div class="layout">
+    <aside>
+        <a href="/admin" class="s-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/admin/categories" class="s-link"><i class="fas fa-folder"></i> Catégories</a>
+        <a href="/admin/questions" class="s-link"><i class="fas fa-question-circle"></i> Questions</a>
+        <a href="/admin/users" class="s-link active"><i class="fas fa-users"></i> Utilisateurs</a>
+    </aside>
+    <main>
+        <div class="page-title">👥 Gestion des Utilisateurs</div>
+        <div th:if="${success}" class="alert-ok">✓ <span th:text="${success}"></span></div>
+        <div class="table-card">
+            <table>
+                <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Inscrit le</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <tr th:each="u : ${users}">
+                        <td>
+                            <div class="avatar" th:text="${u.prenom.substring(0,1).toUpperCase()}">J</div>
+                            <span style="font-weight:600; color:#fff;" th:text="${u.fullName}">Jean Pierre</span>
+                        </td>
+                        <td style="color:rgba(255,255,255,0.5);" th:text="${u.email}">email</td>
+                        <td>
+                            <span class="badge" th:classappend="${u.role == 'ADMIN'} ? 'badge-admin' : 'badge-user'" th:text="${u.role}">USER</span>
+                        </td>
+                        <td style="color:rgba(255,255,255,0.35); font-size:0.8rem;" th:text="${#temporals.format(u.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <a th:href="@{/admin/users/delete/{id}(id=${u.id})}" class="btn-del"
+                               onclick="return confirm('Supprimer cet utilisateur ?')">Supprimer</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="5" style="text-align:center; padding:40px; color:rgba(255,255,255,0.25);">Aucun utilisateur</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>
